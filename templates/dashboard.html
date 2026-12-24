@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Обзор — SmartStock{% endblock %}
+{% block page_heading %}Обзор склада{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h1>Добро пожаловать!</h1><p>Краткая сводка по состоянию вашего склада.</p></div><a class="btn primary" href="{{ url_for('new_operation') }}">＋ Новая операция</a></div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>Товарных позиций</span><span class="stat-icon blue">▣</span></div><strong>{{ total_products }}</strong><small>Всего в каталоге</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Единиц на складе</span><span class="stat-icon violet">▤</span></div><strong>{{ total_units }}</strong><small>Суммарный остаток</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Низкий остаток</span><span class="stat-icon orange">!</span></div><strong>{{ low_stock }}</strong><small>Требуют внимания</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Стоимость запасов</span><span class="stat-icon green">₽</span></div><strong>{{ '{:,.0f}'.format(stock_value).replace(',', ' ') }} ₽</strong><small>По текущим ценам</small></div>
+</div>
+<div class="two-col">
+  <div class="panel"><div class="panel-head"><div><h2>Товары с низким остатком</h2><p>Позиции, которые пора пополнить</p></div><a class="text-link" href="{{ url_for('products') }}">Все товары →</a></div>
+    {% if low_items %}<div class="table-wrap"><table><thead><tr><th>Товар</th><th>Артикул</th><th>Остаток</th><th>Статус</th></tr></thead><tbody>
+    {% for p in low_items %}<tr><td class="primary-cell">{{ p.name }}</td><td>{{ p.sku }}</td><td>{{ p.quantity }} шт.</td><td><span class="pill warning">Низкий остаток</span></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state">Все товарные остатки в норме.</div>{% endif %}
+  </div>
+  <div class="panel"><div class="panel-head"><div><h2>Последние операции</h2><p>Недавнее движение товаров</p></div><a class="text-link" href="{{ url_for('operations') }}">История →</a></div>
+    {% if recent %}<div class="activity-list">{% for op in recent %}<div class="activity-item"><span class="activity-icon {{ 'in' if op.operation_type == 'receipt' else 'out' }}">{{ '↓' if op.operation_type == 'receipt' else '↑' }}</span><div class="activity-main"><b>{{ op.product.name }}</b><small>{{ op.created_at.strftime('%d.%m.%Y %H:%M') }}</small></div><strong class="{{ 'positive' if op.operation_type == 'receipt' else 'negative' }}">{{ '+' if op.operation_type == 'receipt' else '−' }}{{ op.quantity }}</strong></div>{% endfor %}</div>{% else %}<div class="empty-state">Операций пока нет. Создайте первую поставку.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

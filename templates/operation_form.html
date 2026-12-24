@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Новая операция — SmartStock{% endblock %}{% block page_heading %}Новая операция{% endblock %}
+{% block content %}<div class="form-panel panel"><div class="panel-head"><div><h2>Регистрация движения товара</h2><p>Выберите товар, тип операции и количество.</p></div></div>
+{% if products %}<form method="post" class="form-grid">
+<label class="field full">Товар<select name="product_id" required><option value="">Выберите товар</option>{% for p in products %}<option value="{{ p.id }}">{{ p.name }} — {{ p.sku }} (доступно: {{ p.quantity }})</option>{% endfor %}</select></label>
+<label class="field">Тип операции<select name="operation_type" id="operationType"><option value="receipt">Поступление</option><option value="writeoff">Списание</option></select></label>
+<label class="field">Количество, шт.<input type="number" name="quantity" min="1" required placeholder="Например, 10"></label>
+<label class="field full">Комментарий<input name="note" maxlength="250" placeholder="Например, поставка от поставщика"></label>
+<div class="form-actions full"><a class="btn ghost" href="{{ url_for('operations') }}">Отмена</a><button class="btn primary">Подтвердить операцию</button></div>
+</form>{% else %}<div class="empty-state">Сначала добавьте хотя бы один товар в каталог.<br><br><a class="btn primary" href="{{ url_for('product_form') }}">Добавить товар</a></div>{% endif %}
+</div>{% endblock %}
